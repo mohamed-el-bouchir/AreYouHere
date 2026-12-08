@@ -1,0 +1,19 @@
+\babel@toc {french}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Diagramme de cas d'utilisation global du système}}{4}{figure.2.1}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Architecture technique globale du système}}{7}{figure.3.1}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Pipeline d'enrôlement et de reconnaissance faciale}}{8}{figure.3.2}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Schéma relationnel et liaisons entre les tables PostgreSQL}}{11}{figure.4.1}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Maquettes 01 et 02 : Authentification et gestion des comptes}}{13}{figure.5.1}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces Maquettes 03 et 04 : Enrôlement facial et affectation des étudiants}}{13}{figure.5.2}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces Maquettes 05 et 06 : Démarrage de séance et choix du mode d'appel}}{14}{figure.5.3}%
+\contentsline {figure}{\numberline {5.4}{\ignorespaces Maquettes 07 et 08 : Modes d'appel par caméra (IA) et vocal (TTS)}}{14}{figure.5.4}%
+\contentsline {figure}{\numberline {5.5}{\ignorespaces Maquette 09 : Interface professeur de traitement des réclamations}}{15}{figure.5.5}%
+\contentsline {figure}{\numberline {5.6}{\ignorespaces Maquettes 10 et 11 : Consultation des séances et dépôt de réclamation}}{15}{figure.5.6}%
+\contentsline {figure}{\numberline {5.7}{\ignorespaces Maquette 12 : Fil de notifications de l'étudiant}}{16}{figure.5.7}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {6.1}{\ignorespaces Diagramme de Gantt prévisionnel sur 11 semaines}}{18}{figure.6.1}%
