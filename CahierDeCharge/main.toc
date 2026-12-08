@@ -1,0 +1,33 @@
+\babel@toc {french}{}\relax 
+\contentsline {chapter}{\numberline {1}Contexte et objectifs}{2}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Contexte et problématique}{2}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Objectifs du projet}{2}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Périmètre de la version 1}{2}{section.1.3}%
+\contentsline {chapter}{\numberline {2}Acteurs et spécifications fonctionnelles}{3}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Acteurs du système}{3}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Diagramme de cas d'utilisation}{3}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Fonctionnalités détaillées}{4}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Espace Admin}{4}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Espace Prof}{4}{subsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.3.3}Espace Étudiant}{5}{subsection.2.3.3}%
+\contentsline {section}{\numberline {2.4}Exigences non fonctionnelles}{5}{section.2.4}%
+\contentsline {chapter}{\numberline {3}Spécifications techniques}{6}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Architecture}{6}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Stack technologique}{7}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Pipeline de reconnaissance et heure de la séance}{7}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Pipeline de reconnaissance faciale (TensorFlow + Firestore)}{7}{subsection.3.3.1}%
+\contentsline {chapter}{\numberline {4}Modélisation des données (Firebase Cloud Firestore)}{9}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Collections Firestore}{9}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Règles principales}{9}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Schéma des collections Firestore}{10}{section.4.3}%
+\contentsline {chapter}{\numberline {5}Maquettes des interfaces}{11}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Inventaire des écrans}{11}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Captures des maquettes}{11}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Authentification et espace Admin}{11}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}Espace Professeur}{12}{subsection.5.2.2}%
+\contentsline {subsection}{\numberline {5.2.3}Espace Étudiant}{13}{subsection.5.2.3}%
+\contentsline {chapter}{\numberline {6}Organisation, planning et GitHub}{15}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Répartition du travail (équipe de 4)}{15}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Planning prévisionnel}{15}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Gestion du dépôt GitHub}{16}{section.6.3}%
+\contentsline {subsection}{\numberline {6.3.1}Branches et règles}{16}{subsection.6.3.1}%

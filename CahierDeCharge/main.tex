@@ -1,0 +1,657 @@
+\documentclass[a4paper,12pt]{report}
+
+%%%%%%%%%%%%
+% Packages %
+%%%%%%%%%%%%
+\usepackage[french]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+\usepackage{geometry}
+\geometry{left=2.5cm,right=2.5cm,top=2cm,bottom=2.5cm}
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{wallpaper}
+
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\usepackage{colortbl}
+
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, backgrounds, calc}
+\usepackage{pgfgantt}
+
+\definecolor{FSTblue}{RGB}{0,102,204}
+\definecolor{tablehead}{RGB}{240,244,250}
+\definecolor{codebg}{RGB}{247,248,250}
+\definecolor{codeframe}{RGB}{210,215,225}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=FSTblue,
+  citecolor=FSTblue,
+  pdftitle={Cahier des Charges - Gestion des absences par reconnaissance faciale}
+}
+
+% Configuration francaise
+\frenchbsetup{StandardLists=true}
+\addto\captionsfrench{\renewcommand{\contentsname}{Table des matières}}
+
+% Macro : capture pleine (avec cadre de remplacement si le fichier manque)
+\newcommand{\screenshot}[3][0.75]{%
+  \IfFileExists{./imgs/#2}{%
+    \begin{figure}[H]\centering
+      \includegraphics[width=#1\textwidth]{./imgs/#2}
+      \caption{#3}
+    \end{figure}}{%
+    \begin{figure}[H]\centering
+      \fbox{\parbox[c][5cm][c]{#1\textwidth}{\centering
+        \textbf{CAPTURE À INSÉRER}\\[1ex]\texttt{imgs/\detokenize{#2}}}}
+      \caption{#3}
+    \end{figure}}%
+}
+
+% Macro : une maquette dans une minipage (utilisable par paires)
+\newcommand{\mq}[2]{%
+  \begin{minipage}[t]{0.42\textwidth}
+    \centering
+    \IfFileExists{./imgs/maquettes/#1}{%
+      \includegraphics[width=\textwidth]{./imgs/maquettes/#1}}{%
+      \fbox{\parbox[c][6cm][c]{0.9\linewidth}{\centering
+        \textbf{CAPTURE À INSÉRER}\\[1ex]{\scriptsize\ttfamily\detokenize{#1}}}}}%
+    \par\vspace{4pt}\small #2
+  \end{minipage}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Custom Title Page Setup  %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand*{\makeCustomTitle}{
+    \newgeometry{margin=2.5cm}
+    \begin{titlepage}
+        \ThisLRCornerWallPaper{1.2}{./background.jpg}
+
+        \setlength{\parindent}{0pt}
+
+        \begin{minipage}[t][0.25\textheight]{\textwidth}
+            \begin{center}
+                \includegraphics[height=0.15\textheight]{./LOGO_FSTM.png}
+            \end{center}
+
+            \vspace{2ex}
+
+            \begin{center}
+                {
+                    \scshape
+                    {\LARGE Université Cadi Ayyad\\}
+                    {\Large Faculté des Sciences et Techniques de Marrakech\\[1ex]}
+                    {\large Département d'Informatique}
+                }
+            \end{center}
+        \end{minipage}
+
+        \begin{minipage}{\textwidth}
+            \vspace{0.12\textheight}
+            \begin{center}
+                {\bfseries\huge Cahier des Charges}\\[2ex]
+                {\bfseries\Large Gestion des absences par reconnaissance faciale}
+            \end{center}
+            \vspace{3ex}
+        \end{minipage}
+
+        \begin{center}
+            {\Large Module : Programmation Mobile}
+
+            \vfill
+
+            \begin{tabular}{@{}p{0.49\textwidth}@{\hspace{0.02\textwidth}}p{0.49\textwidth}@{}}
+                \begin{minipage}[t]{0.49\textwidth}
+                    \large
+                    \textbf{Réalisé par}\\
+                    Mohamed \textsc{EL BOUCHIR}\\
+                    Mohamed \textsc{SOUABNI}\\
+                    Mohamed \textsc{ZARMOUNI}\\
+                    Amine \textsc{JABRANE}\\[0.8ex]
+                \end{minipage}
+            \end{tabular}
+
+            \vfill
+
+            {\large 1 décembre 2026}
+        \end{center}
+    \end{titlepage}
+    \restoregeometry
+}
+
+%%%%%%%%%%%%
+% Document %
+%%%%%%%%%%%%
+\begin{document}
+
+\makeCustomTitle
+
+\tableofcontents
+\newpage
+
+%============================================================
+\chapter{Contexte et objectifs}
+%============================================================
+
+\section{Contexte et problématique}
+
+Les appels papier en début de séance sont lents, répétitifs et sujets aux erreurs de transcription ou d'homonymie. Ce projet de module consiste à concevoir et développer une application mobile Android de gestion des absences dans laquelle la présence des étudiants est détectée automatiquement par \textbf{reconnaissance faciale} via la caméra du smartphone.
+
+La précision d'un modèle d'intelligence artificielle n'étant jamais de 100\,\% dans des conditions réelles de prise de vue (éclairage variable, angle du visage, occlusion), l'application intègre dès sa conception une \textbf{saisie manuelle} permanente permettant au professeur de corriger tout statut, complétée par un système de \textbf{réclamations} offrant à l'étudiant la possibilité de contester une absence.
+
+\section{Objectifs du projet}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=3pt]
+  \item \textbf{Automatiser le marquage des présences par caméra} : filmer la classe depuis l'application mobile afin d'identifier les visages et marquer automatiquement les étudiants présents.
+  \item \textbf{Garantir la correction des erreurs} : permettre à tout moment la saisie manuelle par le professeur ainsi que le dépôt et le traitement de réclamations étudiantes.
+  \item \textbf{Assurer le suivi en temps réel} : informer instantanément les étudiants lors de l'enregistrement d'une absence ou du traitement d'une réclamation.
+  \item \textbf{Sécuriser les données biométriques} : protéger les images faciales et les vecteurs caractéristiques (\textit{embeddings}), qui constituent des données biométriques sensibles, grâce à un contrôle d'accès strict.
+\end{itemize}
+
+\section{Périmètre de la version 1}
+
+La première version se limite au cœur fonctionnel : statistiques, justificatifs, exports et gestion des filières ou modules sont hors périmètre.
+
+%============================================================
+\chapter{Acteurs et spécifications fonctionnelles}
+%============================================================
+
+\section{Acteurs du système}
+
+\begin{table}[H]
+  \centering
+  \caption{Rôles et responsabilités des acteurs}
+  \label{tab:acteurs}
+  \begin{tabularx}{\textwidth}{>{\leavevmode\bfseries}p{0.22\textwidth} X}
+    \toprule
+    \rowcolor{tablehead}
+    Rôle     & Ce qu'il fait                                                                                                                                                                                                \\
+    \midrule
+    Admin    & Crée les comptes (professeurs, étudiants), réalise l'enrôlement facial des étudiants et affecte chaque étudiant à un ou plusieurs professeurs.                                                               \\
+    \midrule
+    Prof     & Démarre une séance, réalise l'appel par caméra (reconnaissance faciale), corrige manuellement les statuts si nécessaire, clôture la séance, consulte l'historique de ses séances et traite les réclamations. \\
+    \midrule
+    Étudiant & Consulte ses absences par professeur et par séance, reçoit les notifications et dépose des réclamations textuelles.                                                                                          \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Diagramme de cas d'utilisation}
+
+Toutes les fonctionnalités de l'application nécessitent une session ouverte : le cas d'utilisation \og~S'authentifier~\fg{} est donc inclus (relation \guillemotleft~include~\guillemotright) par chacun des cas d'utilisation ci-dessous.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      scale=0.78, transform shape,
+      >=Stealth,
+      actor/.style={draw=black, fill=tablehead, rounded corners=3pt, minimum width=2.4cm, minimum height=0.8cm, font=\bfseries\small, align=center},
+      uc/.style={draw=FSTblue, fill=white, ellipse, minimum width=5.6cm, minimum height=0.9cm, text width=4.6cm, font=\footnotesize, align=center, inner sep=1pt},
+      authbox/.style={draw=FSTblue, fill=tablehead, rounded corners=6pt, minimum width=2.9cm, minimum height=12.6cm, text width=2.5cm, font=\small\bfseries, align=center},
+      inc/.style={->, dashed, color=black!60},
+      sys/.style={draw=black!60, dashed, rounded corners=6pt, inner sep=10pt}
+    ]
+    % Acteurs
+    \node[actor] (admin) at (0, 5.75) {Admin};
+    \node[actor] (prof)  at (0, 0.9)  {Professeur};
+    \node[actor] (etud)  at (0, -4.15) {Étudiant};
+
+    % Cas d'utilisation Admin
+    \node[uc] (uc1) at (6.0, 6.9)  {Gérer les comptes (CRUD)};
+    \node[uc] (uc2) at (6.0, 5.75) {Enrôler photos et embeddings};
+    \node[uc] (uc3) at (6.0, 4.6)  {Affecter étudiants aux profs};
+
+    % Cas d'utilisation Prof
+    \node[uc] (uc4) at (6.0, 3.2)   {Démarrer / clôturer une séance};
+    \node[uc] (uc5) at (6.0, 2.05)  {Marquer présences par caméra};
+    \node[uc] (uc6) at (6.0, 0.9)   {Corriger manuellement};
+    \node[uc] (uc7) at (6.0, -0.25) {Traiter les réclamations};
+    \node[uc] (uc8) at (6.0, -1.4)  {Consulter l'historique des séances};
+
+    % Cas d'utilisation Étudiant
+    \node[uc] (uc9)  at (6.0, -3.0)  {Consulter ses absences};
+    \node[uc] (uc10) at (6.0, -4.15) {Déposer une réclamation};
+    \node[uc] (uc11) at (6.0, -5.3)  {Consulter les notifications};
+
+    % Authentification (inclus par tous)
+    \node[authbox] (auth) at (13.6, 0.8) {S'authentifier\\[1ex]\small\mdseries (Firebase Authentication)};
+
+    \begin{pgfonlayer}{background}
+      \node[sys, fit=(uc1)(uc11)(auth), label={[font=\bfseries\small]above:Application mobile de gestion des absences}] {};
+    \end{pgfonlayer}
+
+    % Associations acteurs -> cas d'utilisation
+    \foreach \i in {1,2,3} { \draw[->] (admin.east) -- (uc\i.west); }
+    \foreach \i in {4,5,6,7,8} { \draw[->] (prof.east) -- (uc\i.west); }
+    \foreach \i in {9,10,11} { \draw[->] (etud.east) -- (uc\i.west); }
+
+    % Relations <<include>> vers S'authentifier
+    \foreach \i in {1,2,3,4,5,6,7,8,9,10,11} {
+        \draw[inc] (uc\i.east) -- node[above, font=\tiny, inner sep=1pt]{\guillemotleft include\guillemotright} (auth.west |- uc\i.east);
+      }
+  \end{tikzpicture}
+  \caption{Diagramme de cas d'utilisation global}
+  \label{fig:usecase}
+\end{figure}
+
+\section{Fonctionnalités détaillées}
+
+\subsection{Espace Admin}
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item Connexion sécurisée par email et mot de passe via Firebase Authentication.
+  \item Opérations CRUD sur les comptes utilisateurs (professeurs et étudiants).
+  \item Création d'un étudiant avec \textbf{5 à 10 photos} capturées directement via la caméra du téléphone ou importées depuis la galerie (JPG/PNG), suivie de l'extraction et du stockage des \textit{embeddings} faciaux. L'étudiant doit avoir donné son consentement à l'utilisation de ses photographies.
+  \item Affectation des étudiants à un professeur (un étudiant peut être affecté à plusieurs professeurs).
+\end{itemize}
+
+\subsection{Espace Prof}
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item Connexion sécurisée par email et mot de passe.
+  \item \textbf{Démarrer une séance} par un bouton unique : la date et l'heure sont lues automatiquement depuis l'appareil mobile du professeur, sans formulaire intermédiaire. Dès l'ouverture de la séance, tous les étudiants affectés au professeur sont initialisés au statut \texttt{ABSENT}.
+  \item \textbf{Marquage par reconnaissance faciale (caméra)} : l'application ouvre le flux caméra ; les images capturées sont analysées par le service IA afin de reconnaître les visages des étudiants affectés au professeur et les marquer automatiquement \texttt{PRESENT}. Les cas ambigus sont signalés comme \og~à vérifier~\fg{}.
+  \item \textbf{Saisie manuelle} : le professeur peut modifier manuellement le statut (\texttt{PRESENT} / \texttt{ABSENT}) de n'importe quel étudiant à tout moment durant la séance, y compris pour trancher les cas \og~à vérifier~\fg{}.
+  \item \textbf{Clôture de la séance} : enregistrement définitif des présences/absences et envoi automatique des notifications aux étudiants absents.
+  \item \textbf{Historique} : consultation de la liste de ses séances passées et de la fiche de présence de chacune.
+  \item \textbf{Traitement des réclamations} : consultation des réclamations déposées par ses étudiants et prise de décision (\textbf{Accepter} ou \textbf{Refuser}), avec notification immédiate à l'étudiant. L'acceptation d'une réclamation fait passer la présence concernée au statut \texttt{PRESENT} (méthode \texttt{MANUEL}).
+\end{itemize}
+
+\subsection{Espace Étudiant}
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item Connexion sécurisée par email et mot de passe.
+  \item Consultation des absences : sélection d'\textbf{un professeur}, puis choix d'\textbf{une séance} dans la liste correspondante pour consulter son statut (présent ou absent).
+  \item Consultation des notifications (absence enregistrée, réponse à une réclamation).
+  \item \textbf{Réclamation} : sur une séance où l'étudiant est marqué absent, saisie d'un motif en texte libre pour contester l'absence. Une seule réclamation \og~en attente~\fg{} est possible par absence.
+\end{itemize}
+
+\section{Exigences non fonctionnelles}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Ergonomie :} interface Android simple, utilisable rapidement en salle de cours.
+  \item \textbf{Sécurité :} authentification Firebase, accès limité par rôle (un étudiant ne voit que ses données) et protection des photos stockées.
+  \item \textbf{Maîtrise humaine :} tout marquage automatique reste modifiable par le professeur.
+  \item \textbf{Données biométriques :} les photos nécessitent le consentement des étudiants (loi 09-08).
+\end{itemize}
+
+%============================================================
+\chapter{Spécifications techniques}
+%============================================================
+
+\section{Architecture}
+
+L'application suit une architecture client-serveur mobile découplée :
+\textbf{Application Android (Kotlin / XML)} $\leftrightarrow$ \textbf{API REST FastAPI (Python + TensorFlow)} $\leftrightarrow$ \textbf{Firebase (Authentication, Cloud Firestore, Storage, Cloud Messaging)}.
+
+FastAPI joue le rôle de passerelle métier et d'exécution du moteur d'intelligence artificielle : il vérifie l'identité de l'appelant à l'aide du SDK \texttt{firebase-admin}, exécute la détection et la reconnaissance faciale avec \textbf{TensorFlow}, puis lit et persiste les données structurées dans \textbf{Cloud Firestore} ainsi que les photographies d'enrôlement dans \textbf{Firebase Storage}.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      scale=0.84,
+      transform shape,
+      >=Stealth,
+      box/.style={draw=black, fill=white, rounded corners=4pt, minimum width=3.2cm, minimum height=2.2cm, align=center, font=\small},
+      sub/.style={draw=FSTblue, fill=tablehead, rounded corners=3pt, minimum width=4.1cm, minimum height=1.25cm, align=center, font=\footnotesize}
+    ]
+    \node[box, fill=tablehead] (client) at (-0.6,0) {\textbf{Frontend Mobile}\\Android Native\\Kotlin + XML\\CameraX / Retrofit};
+
+    \node[font=\bfseries\small] (apilabel) at (7.0, 1.85) {API REST FastAPI};
+    \node[sub] (fast) at (7.0, 0.75) {\textbf{Backend Python}\\Vérification JWT Firebase\\Logique métier};
+    \node[sub, fill=white] (ai) at (7.0, -0.85) {\textbf{Module IA TensorFlow}\\Détection (OpenCV/MTCNN)\\Embeddings FaceNet};
+
+    \begin{pgfonlayer}{background}
+      \node[draw=black, fill=white, rounded corners=4pt, fit=(apilabel)(fast)(ai), inner sep=8pt] (api) {};
+    \end{pgfonlayer}
+
+    \node[box, fill=tablehead] (db) at (14.6,0) {\textbf{Services Firebase}\\Cloud Firestore (BDD)\\Firebase Auth \& Storage\\FCM (Notifications)};
+
+    \draw[<->, thick, color=FSTblue] (client.east) -- node[above, font=\scriptsize]{HTTPS / REST} node[below, font=\scriptsize]{JSON + ID Token} (api.west);
+    \draw[<->, thick, color=FSTblue] (api.east) -- node[above, font=\scriptsize]{Firebase Admin} node[below, font=\scriptsize]{SDK Python} (db.west);
+  \end{tikzpicture}
+  \caption{Architecture technique du système}
+  \label{fig:archi}
+\end{figure}
+
+\section{Stack technologique}
+
+\begin{table}[H]
+  \centering
+  \caption{Pile technologique du projet}
+  \label{tab:stack}
+  \begin{tabularx}{\textwidth}{>{\leavevmode\bfseries}p{0.26\textwidth} X}
+    \toprule
+    \rowcolor{tablehead}
+    Couche                 & Technologie                                                                                                                               \\
+    \midrule
+    Frontend Mobile        & \textbf{Android natif : Kotlin} et vues \textbf{XML} (Material Components, CameraX pour la caméra, Retrofit/OkHttp pour les appels REST). \\
+    \midrule
+    Backend API            & \textbf{Python, FastAPI}, SDK \texttt{firebase-admin}.                                                                                    \\
+    \midrule
+    Détection de visages   & \textbf{OpenCV} / MTCNN pour localiser et recadrer les visages.                                                                           \\
+    \midrule
+    Reconnaissance faciale & \textbf{TensorFlow} (modèle FaceNet / Keras) pour l'extraction d'\textit{embeddings} faciaux et calcul de similarité cosinus.             \\
+    \midrule
+    Base de données        & \textbf{Firebase Cloud Firestore} (documents JSON, stockage des embeddings sous forme de tableaux de flottants).                          \\
+    \midrule
+    Stockage fichiers      & \textbf{Firebase Storage} (stockage sécurisé des 5 à 10 photos d'enrôlement par étudiant).                                                \\
+    \midrule
+    Authentification       & \textbf{Firebase Authentication} (Email/Mot de passe, jetons ID vérifiés par FastAPI).                                                    \\
+    \midrule
+    Notifications          & \textbf{Firebase Cloud Messaging (FCM)} et notifications persistées dans Firestore.                                                       \\
+    \midrule
+    Versionnement          & Git + GitHub.                                                                                                                             \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Pipeline de reconnaissance et heure de la séance}
+
+\subsection{Pipeline de reconnaissance faciale (TensorFlow + Firestore)}
+
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Enrôlement (Admin) :} prise ou importation de 5 à 10 photos depuis l'application Android $\rightarrow$ envoi vers FastAPI $\rightarrow$ détection du visage (OpenCV/MTCNN) $\rightarrow$ calcul du vecteur \textit{embedding} via \textbf{TensorFlow} $\rightarrow$ sauvegarde des images dans Firebase Storage et des vecteurs dans Cloud Firestore.
+  \item \textbf{Appel par caméra (Prof) :} capture d'images depuis CameraX sur le téléphone $\rightarrow$ envoi vers FastAPI $\rightarrow$ détection des visages présents et calcul de leurs \textit{embeddings} avec TensorFlow $\rightarrow$ chargement depuis Firestore des \textit{embeddings} des \textbf{étudiants affectés au professeur uniquement} $\rightarrow$ calcul de similarité cosinus $\rightarrow$ score $\ge$ seuil $\Rightarrow$ \textbf{Présent}.
+  \item \textbf{Score douteux :} si le score se situe dans la zone d'incertitude, l'étudiant est marqué \og~à vérifier~\fg{} pour arbitrage manuel du professeur.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      >=Stealth,
+      stepbox/.style={draw=FSTblue, fill=white, rounded corners=3pt, minimum width=2.4cm, minimum height=0.9cm, font=\scriptsize, align=center},
+      decision/.style={draw=black, fill=tablehead, rounded corners=3pt, minimum width=2.8cm, minimum height=0.9cm, font=\scriptsize\bfseries, align=center}
+    ]
+    \node[font=\bfseries\small, anchor=west] at (-0.2, 2.2) {1. Enrôlement (Admin)};
+    \node[stepbox] (e1) at (1.3, 1.3) {5 à 10 photos\\(Android CameraX)};
+    \node[stepbox] (e2) at (4.5, 1.3) {Détection visage\\(OpenCV/MTCNN)};
+    \node[stepbox] (e3) at (7.7, 1.3) {Embedding\\(TensorFlow)};
+    \node[decision] (e4) at (11.2, 1.3) {Firestore + Storage\\(\texttt{photos\_etudiants})};
+
+    \draw[->, color=FSTblue] (e1) -- (e2);
+    \draw[->, color=FSTblue] (e2) -- (e3);
+    \draw[->, color=FSTblue] (e3) -- (e4);
+
+    \node[font=\bfseries\small, anchor=west] at (-0.2, -0.3) {2. Appel caméra (Prof)};
+    \node[stepbox] (r1) at (1.3, -1.2) {Image capturée\\(Android CameraX)};
+    \node[stepbox] (r2) at (4.5, -1.2) {Détection +\\Embeddings (TF)};
+    \node[stepbox] (r3) at (7.7, -1.2) {Similarité cosinus\\(étudiants du prof)};
+    \node[decision] (r4) at (11.2, -1.2) {Seuil : Présent /\\À vérifier / Absent};
+
+    \draw[->, color=FSTblue] (r1) -- (r2);
+    \draw[->, color=FSTblue] (r2) -- (r3);
+    \draw[->, color=FSTblue] (r3) -- (r4);
+    \draw[->, dashed, color=black!55] (e4.south) -- ++(0,-0.45) -| (r3.north);
+  \end{tikzpicture}
+  \caption{Pipeline d'enrôlement et de reconnaissance faciale sous TensorFlow et Firebase}
+  \label{fig:pipeline}
+\end{figure}
+
+L'heure de la séance est lue sur le smartphone du professeur au clic sur \og~Démarrer une séance~\fg{}.
+
+%============================================================
+\chapter{Modélisation des données (Firebase Cloud Firestore)}
+%============================================================
+
+\section{Collections Firestore}
+
+La base de données s'appuie sur \textbf{Cloud Firestore} (modèle orienté documents). Les identifiants de documents (\textbf{ID}) sont en \textbf{gras} et les références vers d'autres documents (\textit{Ref}) en \textit{italique}.
+
+\begin{tcolorbox}[colback=codebg, colframe=codeframe, boxrule=0.7pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt]
+  \small
+  \begin{itemize}[leftmargin=1.2em, itemsep=4pt]
+    \item \textbf{utilisateurs}(\textbf{uid}, nom, prenom, email, role \texttt{\{ADMIN, PROF, ETUDIANT\}}, fcm\_token)
+    \item \textbf{photos\_etudiants}(\textbf{id\_photo}, \textit{uid\_etudiant}, storage\_path, embedding \texttt{[float...]})
+    \item \textbf{affectations}(\textbf{id\_affectation}, \textit{uid\_prof}, \textit{uid\_etudiant}) \hfill \textit{Index unique(uid\_prof, uid\_etudiant)}
+    \item \textbf{seances}(\textbf{id\_seance}, \textit{uid\_prof}, date\_heure\_client, date\_heure\_serveur, statut \texttt{\{EN\_COURS, TERMINEE\}})
+    \item \textbf{presences}(\textbf{id\_presence}, \textit{id\_seance}, \textit{uid\_etudiant}, statut \texttt{\{PRESENT, ABSENT, A\_VERIFIER\}}, methode \texttt{\{AUTO, MANUEL\}}, score\_confiance) \hfill \textit{Index unique(id\_seance, uid\_etudiant)}
+    \item \textbf{reclamations}(\textbf{id\_reclamation}, \textit{id\_presence}, motif, statut \texttt{\{EN\_ATTENTE, ACCEPTEE, REFUSEE\}}, reponse\_prof, date\_creation)
+    \item \textbf{notifications}(\textbf{id\_notification}, \textit{uid\_utilisateur}, message, lue, date\_creation)
+  \end{itemize}
+\end{tcolorbox}
+
+\section{Règles principales}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item Professeurs et étudiants sont reliés par la collection \texttt{affectations} (\texttt{N..N}).
+  \item À la création d'une séance, une présence \texttt{ABSENT} est générée pour chaque étudiant affecté au professeur.
+  \item Une réclamation acceptée fait passer la présence à \texttt{PRESENT} (méthode \texttt{MANUEL}).
+\end{itemize}
+
+\section{Schéma des collections Firestore}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      >=Stealth,
+      tbl/.style={draw=black, fill=white, rounded corners=2pt, inner sep=0pt, font=\scriptsize}
+    ]
+    \node[tbl, fill=tablehead] (user) at (0, 2.5) {%
+      \begin{tabular}{l}
+        \rowcolor{tablehead}\multicolumn{1}{c}{\textbf{utilisateurs}} \\
+        \hline
+        \textbf{ID} uid (Firebase Auth)                               \\
+        nom, prenom, email                                            \\
+        role \{ADMIN, PROF, ETUDIANT\}                                \\
+        fcm\_token
+      \end{tabular}};
+
+    \node[tbl] (photo) at (-5.4, 2.5) {%
+      \begin{tabular}{l}
+        \rowcolor{tablehead}\multicolumn{1}{c}{\textbf{photos\_etudiants}} \\
+        \hline
+        \textbf{ID} id\_photo                                              \\
+        \textit{Ref} uid\_etudiant                                         \\
+        storage\_path                                                      \\
+        embedding {[float...]}
+      \end{tabular}};
+
+    \node[tbl] (notif) at (0, 5.8) {%
+      \begin{tabular}{l}
+        \rowcolor{tablehead}\multicolumn{1}{c}{\textbf{notifications}} \\
+        \hline
+        \textbf{ID} id\_notification                                   \\
+        \textit{Ref} uid\_utilisateur                                  \\
+        message, lue                                                   \\
+        date\_creation
+      \end{tabular}};
+
+    \node[tbl] (aff) at (5.4, 4.1) {%
+      \begin{tabular}{l}
+        \rowcolor{tablehead}\multicolumn{1}{c}{\textbf{affectations}} \\
+        \hline
+        \textbf{ID} id\_affectation                                   \\
+        \textit{Ref} uid\_prof                                        \\
+        \textit{Ref} uid\_etudiant
+      \end{tabular}};
+
+    \node[tbl] (seance) at (5.4, 0.9) {%
+      \begin{tabular}{l}
+        \rowcolor{tablehead}\multicolumn{1}{c}{\textbf{seances}} \\
+        \hline
+        \textbf{ID} id\_seance                                   \\
+        \textit{Ref} uid\_prof                                   \\
+        date\_heure\_client / serveur                            \\
+        statut
+      \end{tabular}};
+
+    \node[tbl] (pres) at (0, -1.8) {%
+      \begin{tabular}{l}
+        \rowcolor{tablehead}\multicolumn{1}{c}{\textbf{presences}} \\
+        \hline
+        \textbf{ID} id\_presence                                   \\
+        \textit{Ref} id\_seance                                    \\
+        \textit{Ref} uid\_etudiant                                 \\
+        statut, methode, score
+      \end{tabular}};
+
+    \node[tbl] (recla) at (-5.4, -1.8) {%
+      \begin{tabular}{l}
+        \rowcolor{tablehead}\multicolumn{1}{c}{\textbf{reclamations}} \\
+        \hline
+        \textbf{ID} id\_reclamation                                   \\
+        \textit{Ref} id\_presence                                     \\
+        motif, statut                                                 \\
+        reponse\_prof, date\_creation
+      \end{tabular}};
+
+    \draw[->, color=FSTblue] (user.west) -- node[above, font=\tiny]{1..N} (photo.east);
+    \draw[->, color=FSTblue] (user.north) -- node[right, font=\tiny]{1..N} (notif.south);
+    \draw[->, color=FSTblue] (user.east) |- node[above, pos=0.75, font=\tiny]{N..N} (aff.west);
+    \draw[->, color=FSTblue] (user.east) |- node[below, pos=0.75, font=\tiny]{1..N} (seance.west);
+    \draw[->, color=FSTblue] (seance.south) |- node[below, pos=0.25, font=\tiny]{1..N} (pres.east);
+    \draw[->, color=FSTblue] (user.south) -- node[right, font=\tiny]{1..N (étudiant)} (pres.north);
+    \draw[->, color=FSTblue] (pres.west) -- node[above, font=\tiny]{1..N} (recla.east);
+  \end{tikzpicture}
+  \caption{Modèle documentaire des collections Cloud Firestore}
+  \label{fig:mld}
+\end{figure}
+
+%============================================================
+\chapter{Maquettes des interfaces}
+%============================================================
+
+\section{Inventaire des écrans}
+
+Les maquettes ci-dessous sont volontairement simples : elles servent de preuve de concept pour situer les boutons et actions de chaque écran.
+
+\section{Captures des maquettes}
+
+\subsection{Authentification et espace Admin}
+
+\begin{figure}[H]
+  \centering
+  \mq{maquette_01_login.png}{01 : Login}
+  \hfill
+  \mq{maquette_02_admin_comptes.png}{02 : Admin : Comptes}
+  \caption{Maquettes 01 et 02 : Connexion et gestion des comptes}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \mq{maquette_03_admin_nouvel_etudiant.png}{03 : Admin : Nouvel étudiant}
+  \hfill
+  \mq{maquette_04_admin_affectation.png}{04 : Admin : Affectation}
+  \caption{Maquettes 03 et 04 : Enrôlement facial et affectation des étudiants}
+\end{figure}
+
+\subsection{Espace Professeur}
+
+\begin{figure}[H]
+  \centering
+  \mq{maquette_05_prof_accueil.png}{05 : Prof : Accueil}
+  \hfill
+  \mq{maquette_07_prof_appel_camera.png}{06 : Prof : Appel par caméra}
+  \caption{Maquettes 05 et 06 : Accueil professeur et appel par reconnaissance faciale}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \mq{maquette_09_prof_reclamations.png}{07 : Prof : Réclamations}
+  \caption{Maquette 07 : Traitement des réclamations côté professeur}
+\end{figure}
+
+\subsection{Espace Étudiant}
+
+\begin{figure}[H]
+  \centering
+  \mq{maquette_10_etudiant_consultation.png}{08 : Étudiant : Consultation}
+  \hfill
+  \mq{maquette_11_etudiant_reclamation.png}{09 : Étudiant : Réclamation}
+  \caption{Maquettes 08 et 09 : Consultation des absences et dépôt de réclamation}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \mq{maquette_12_etudiant_notifications.png}{10 : Étudiant : Notifications}
+  \caption{Maquette 10 : Notifications de l'étudiant}
+\end{figure}
+
+%============================================================
+\chapter{Organisation, planning et GitHub}
+%============================================================
+\section{Répartition du travail (équipe de 4)}
+
+Les identifiants M1 à M4 représentent les quatre membres de l'équipe.
+
+\begin{table}[H]
+  \centering
+  \caption{Répartition des modules par membre}
+  \label{tab:repartition}
+  \small
+  \begin{tabularx}{\textwidth}{>{\leavevmode\bfseries}p{3.4cm} X >{\leavevmode\centering\arraybackslash}p{2.2cm} >{\leavevmode\centering\arraybackslash}p{1.6cm}}
+    \toprule
+    \rowcolor{tablehead}
+    Module                      & Contenu                                                                                        & Responsable      & Support     \\
+    \midrule
+    A : Auth \& Admin           & Firebase Auth, rôles, CRUD comptes, affectations                                               & M1               & M4          \\
+    \midrule
+    B : IA TensorFlow           & Enrôlement (caméra + galerie), détection, reconnaissance TensorFlow, seuil, évaluation         & M2               & M3          \\
+    \midrule
+    C : Séances \& appel (prof) & Démarrer une séance, écran caméra CameraX, saisie manuelle, historique, réclamations côté prof & M3               & M2          \\
+    \midrule
+    D : Espace étudiant         & Consultation par prof/séance, réclamations, notifications FCM                                  & M4               & M1          \\
+    \midrule
+    E : Transverse              & Firestore, GitHub, maquettes XML, tests, rapport                                               & Tous (coord. M1) & \textendash \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Planning prévisionnel}
+
+Durée prévue : \textbf{4 semaines}, du mardi 1\textsuperscript{er} décembre au lundi 28 décembre 2026. Le cahier des charges et les maquettes sont réalisés le jour même (1\textsuperscript{er} décembre) ; le développement s'étale ensuite sur les jours restants.
+
+\begin{figure}[H]
+  \centering
+  \begin{ganttchart}[
+      hgrid,
+      vgrid,
+      x unit=0.4cm,
+      y unit chart=0.6cm,
+      y unit title=0.5cm,
+      title height=1,
+      bar/.style={fill=FSTblue!75, rounded corners=2pt},
+      bar height=0.55,
+      bar label font=\footnotesize,
+      title label font=\tiny\bfseries
+    ]{1}{28}
+    \gantttitle[title label font=\scriptsize\bfseries]{Décembre 2026}{28} \\
+    \gantttitle[title label font=\scriptsize\bfseries]{S1 (1--7)}{7}
+    \gantttitle[title label font=\scriptsize\bfseries]{S2 (8--14)}{7}
+    \gantttitle[title label font=\scriptsize\bfseries]{S3 (15--21)}{7}
+    \gantttitle[title label font=\scriptsize\bfseries]{S4 (22--28)}{7} \\
+    \gantttitlelist{1,...,28}{1} \\
+    \ganttbar{Cadrage et maquettes}{1}{1} \\
+    \ganttbar{Socle (Auth, admin)}{2}{7} \\
+    \ganttbar{IA TensorFlow}{2}{12} \\
+    \ganttbar{Espace étudiant}{8}{16} \\
+    \ganttbar{Espace prof}{10}{20} \\
+    \ganttbar{Intégration et tests}{18}{24} \\
+    \ganttbar{Rapport et démo}{22}{28}
+  \end{ganttchart}
+  \caption{Diagramme de Gantt prévisionnel (1--28 décembre 2026)}
+  \label{fig:gantt}
+\end{figure}
+\section{Gestion du dépôt GitHub}
+
+Dépôt privé : \texttt{gestion-absences-faceid} (tous les membres collaborateurs).
+
+\subsection{Branches et règles}
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \texttt{main} : version stable ; \texttt{develop} : intégration.
+  \item \texttt{feature/<module>-<desc>} : une branche par tâche ; \texttt{fix/<desc>} : corrections.
+  \item Pas de commit direct sur \texttt{main} ni \texttt{develop} : Pull Request vers \texttt{develop} avec relecture par un autre membre.
+  \item Ne jamais pousser les clés Firebase, le fichier \texttt{.env} ni les photos réelles des étudiants (\texttt{.gitignore}).
+\end{itemize}
+
+\end{document}
