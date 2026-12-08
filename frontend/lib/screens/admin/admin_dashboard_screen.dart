@@ -97,7 +97,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               spacing: 12,
               runSpacing: 10,
               alignment: WrapAlignment.spaceBetween,
-              cross: WrapCrossAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 ElevatedButton.icon(
                   onPressed: () async {
@@ -228,94 +228,95 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                             : [];
 
                         return Card(
-                          child: ListTile,
-                          title: Row(
-                            children: [
-                              Text(
-                                user.fullName,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 15,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              StatusBadge.role(user.role),
-                            ],
-                          ),
-                          subtitle: Padding(
-                            padding: const EdgeInsets.only(top: 4.0),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                          child: ListTile(
+                            title: Row(
                               children: [
-                                Text(user.email),
-                                if (user.role == UserRole.ETUDIANT) ...[
-                                  const SizedBox(height: 4),
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        studentPhotos.isNotEmpty
-                                            ? Icons.check_circle
-                                            : Icons.warning_amber_rounded,
-                                        size: 14,
-                                        color: studentPhotos.isNotEmpty
-                                            ? OneDarkColors.green
-                                            : OneDarkColors.yellow,
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        studentPhotos.isNotEmpty
-                                            ? 'Enrôlement effectué (${studentPhotos.length} photos/embeddings)'
-                                            : 'Enrôlement facial manquant (0 photos)',
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w600,
+                                Text(
+                                  user.fullName,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                StatusBadge.role(user.role),
+                              ],
+                            ),
+                            subtitle: Padding(
+                              padding: const EdgeInsets.only(top: 4.0),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(user.email),
+                                  if (user.role == UserRole.ETUDIANT) ...[
+                                    const SizedBox(height: 4),
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          studentPhotos.isNotEmpty
+                                              ? Icons.check_circle
+                                              : Icons.warning_amber_rounded,
+                                          size: 14,
                                           color: studentPhotos.isNotEmpty
                                               ? OneDarkColors.green
                                               : OneDarkColors.yellow,
                                         ),
-                                      ),
-                                    ],
-                                  ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          studentPhotos.isNotEmpty
+                                              ? 'Enrôlement effectué (${studentPhotos.length} photos/embeddings)'
+                                              : 'Enrôlement facial manquant (0 photos)',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                            color: studentPhotos.isNotEmpty
+                                                ? OneDarkColors.green
+                                                : OneDarkColors.yellow,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
                                 ],
-                              ],
+                              ),
                             ),
-                          ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (user.role == UserRole.ETUDIANT)
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (user.role == UserRole.ETUDIANT)
+                                  IconButton(
+                                    tooltip: 'Enrôlement facial (Caméra/Galerie)',
+                                    icon: const Icon(Icons.face, color: OneDarkColors.blue),
+                                    onPressed: () async {
+                                      await Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => FacialEnrollmentScreen(student: user),
+                                        ),
+                                      );
+                                      _refresh();
+                                    },
+                                  ),
                                 IconButton(
-                                  tooltip: 'Enrôlement facial (Caméra/Galerie)',
-                                  icon: const Icon(Icons.face, color: OneDarkColors.blue),
+                                  tooltip: 'Modifier',
+                                  icon: const Icon(Icons.edit_outlined),
                                   onPressed: () async {
                                     await Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (_) => FacialEnrollmentScreen(student: user),
+                                        builder: (_) => UserFormScreen(userToEdit: user),
                                       ),
                                     );
                                     _refresh();
                                   },
                                 ),
-                              IconButton(
-                                tooltip: 'Modifier',
-                                icon: const Icon(Icons.edit_outlined),
-                                onPressed: () async {
-                                  await Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => UserFormScreen(userToEdit: user),
-                                    ),
-                                  );
-                                  _refresh();
-                                },
-                              ),
-                              IconButton(
-                                tooltip: 'Supprimer',
-                                icon: const Icon(Icons.delete_outline, color: OneDarkColors.red),
-                                onPressed: () => _confirmDeleteUser(user),
-                              ),
-                            ],
+                                IconButton(
+                                  tooltip: 'Supprimer',
+                                  icon: const Icon(Icons.delete_outline, color: OneDarkColors.red),
+                                  onPressed: () => _confirmDeleteUser(user),
+                                ),
+                              ],
+                            ),
                           ),
                         );
                       },

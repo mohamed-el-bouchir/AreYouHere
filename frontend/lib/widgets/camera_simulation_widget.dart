@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 import 'package:flutter/material.dart';
 import '../theme/one_dark_theme.dart';
 
@@ -32,14 +31,6 @@ class _CameraSimulationWidgetState extends State<CameraSimulationWidget>
   bool _isScanning = false;
   int _capturedIndex = 0;
 
-  final List<String> _simulatedFaces = [
-    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500',
-    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500',
-    'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=500',
-    'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=500',
-    'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=500',
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -54,7 +45,6 @@ class _CameraSimulationWidgetState extends State<CameraSimulationWidget>
   }
 
   void _generateMockFaceBoxes() {
-    final rng = Random();
     _detectedFaceBoxes.clear();
 
     if (widget.isScanningMode) {
@@ -78,7 +68,6 @@ class _CameraSimulationWidgetState extends State<CameraSimulationWidget>
 
   void _capturePhoto() {
     _capturedIndex++;
-    final sampleUrl = _simulatedFaces[(_capturedIndex - 1) % _simulatedFaces.length];
     final mockPath = 'captured_photo_$_capturedIndex.jpg';
 
     if (widget.onPhotoCaptured != null) {
@@ -178,7 +167,7 @@ class _CameraSimulationWidgetState extends State<CameraSimulationWidget>
             ),
           ),
           child: Stack(
-            fit: StackConstraints.expand,
+            fit: StackFit.expand,
             children: [
               // Dark background with camera grid pattern
               ClipRRect(
@@ -218,7 +207,7 @@ class _CameraSimulationWidgetState extends State<CameraSimulationWidget>
                                 left: 4,
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                                  color: Colors.black70,
+                                  color: Colors.black.withOpacity(0.7),
                                   child: Text(
                                     _isScanning ? 'TensorFlow FaceNet 94%' : 'Visage détecté',
                                     style: TextStyle(

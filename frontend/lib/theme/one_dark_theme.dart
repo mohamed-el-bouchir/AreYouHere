@@ -66,7 +66,7 @@ class OneDarkTheme {
         ),
         iconTheme: IconThemeData(color: OneDarkColors.blue),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: OneDarkColors.darkCard,
         elevation: 0,
         margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 0),
@@ -75,7 +75,7 @@ class OneDarkTheme {
           side: const BorderSide(color: OneDarkColors.darkBorder, width: 1),
         ),
       ),
-      dialogTheme: DialogTheme(
+      dialogTheme: DialogThemeData(
         backgroundColor: OneDarkColors.darkCard,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
@@ -204,7 +204,7 @@ class OneDarkTheme {
         ),
         iconTheme: IconThemeData(color: OneDarkColors.lightBlue),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: OneDarkColors.lightSurface,
         elevation: 0,
         margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 0),

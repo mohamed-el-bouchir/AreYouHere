@@ -19,7 +19,6 @@ class _ProfCameraAttendanceScreenState extends State<ProfCameraAttendanceScreen>
   final AppRepository _repo = AppRepository();
   late AttendanceSession _currentSession;
   List<Presence> _presences = [];
-  bool _isProcessingScan = false;
   bool _isClosingSession = false;
 
   @override
@@ -43,14 +42,11 @@ class _ProfCameraAttendanceScreenState extends State<ProfCameraAttendanceScreen>
       return;
     }
 
-    setState(() => _isProcessingScan = true);
-
     try {
       final updatedList = await _repo.processCameraScan(_currentSession.idSeance);
       if (mounted) {
         setState(() {
           _presences = updatedList;
-          _isProcessingScan = false;
         });
 
         ScaffoldMessenger.of(context).showSnackBar(
@@ -63,7 +59,6 @@ class _ProfCameraAttendanceScreenState extends State<ProfCameraAttendanceScreen>
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _isProcessingScan = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Erreur du scan IA: $e'), backgroundColor: OneDarkColors.red),
         );

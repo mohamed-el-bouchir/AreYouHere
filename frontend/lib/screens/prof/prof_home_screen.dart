@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../models/session.dart';
+import '../../models/presence.dart';
 import '../../models/user_model.dart';
 import '../../services/app_repository.dart';
 import '../../theme/one_dark_theme.dart';
